@@ -180,3 +180,26 @@ Verification
 - uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
   338 skipped and 8 deselected. The local readiness fixture disabled the
   dummy warehouse client in one test.
+
+Distinguish attribute names from values in Browse
+================================================
+
+Context
+Stacked names and values were hard to pair when descriptions wrapped.
+
+Changes
+1. src/front/static/query/css/query-browse.css
+   Align each name and value in a row. Give names a tinted column, use
+   larger text for values and reduce cell padding on narrow screens.
+
+Modified files
+- src/front/static/query/css/query-browse.css
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+
+Verification
+- Standalone Chrome showed all seven study fields aligned at viewport
+  widths of 1440, 390 and 320 pixels. Long identifiers wrapped without
+  horizontal scrolling.
+- uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
+  338 skipped and 8 deselected. The local readiness fixture disabled the
+  dummy warehouse client in one test.

@@ -163,9 +163,34 @@
     gap: .5rem;
     margin-bottom: .6rem;
 }
-#browse-detail { width: min(15rem, 100% - 1.6rem); }
-#browse-detail dt { font-size: .75rem; color: var(--db-text-secondary); }
-#browse-detail dl, #browse-detail dd:last-child { margin-bottom: 0; }
+#browse-detail { width: min(22rem, 100% - 1.6rem); padding: 0; }
+#browse-detail header { padding: .75rem .9rem 0; margin-bottom: .25rem; }
+#browse-detail-name { font-size: .95rem; }
+#browse-related { padding: 0 .9rem .25rem; font-size: .78rem; }
+#browse-fields {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    margin: 0;
+}
+#browse-fields dt, #browse-fields dd {
+    margin: 0;
+    padding: .6rem .75rem;
+    border-top: 1px solid var(--db-border);
+    line-height: 1.25rem;
+}
+#browse-fields dt {
+    background: var(--db-canvas-warm);
+    color: var(--db-primary-selected-text);
+    font-size: .75rem;
+    font-weight: 600;
+}
+#browse-fields dd {
+    color: var(--db-text);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+}
+#browse-fields .browse-row { grid-column: 1 / -1; }
+
 #browse-checks label, .browse-row {
     display: flex;
     gap: .6rem;
@@ -190,6 +215,9 @@
     .browse-tools, #browse-selection, .browse-footer { gap: .35rem; padding: .5rem; }
     #browse-domain { flex: 1 1 9rem; }
     #browse-detail { top: auto; bottom: .6rem; max-height: 38%; }
+}
+@container (max-width: 20rem) {
+    #browse-fields dt, #browse-fields dd { padding: .45rem .5rem; }
 }
 @media (max-width: 768px) {
     /* Retain the shared menu while keeping the graph on the first screen. */
