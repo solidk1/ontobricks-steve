@@ -10,6 +10,7 @@ from back.core.helpers.UIBranding import (
     DEFAULT_LOGO_PATH,
     DEFAULT_PRIMARY_COLOR,
     derive_brand_palette,
+    derive_type_colors,
     normalize_ui_branding,
 )
 
@@ -41,6 +42,18 @@ def contrast_ratio(left: str, right: str) -> float:
     )
     lighter, darker = (l1, l2) if l1 >= l2 else (l2, l1)
     return (lighter + 0.05) / (darker + 0.05)
+
+
+def test_type_colors_are_deterministic_distinct_and_readable():
+    assert derive_type_colors({}) == {}
+    hub = "urn:inventory/Depot"
+    routes = {f"urn:inventory/Route{i}": {hub} for i in range(80)}
+    neighbors = {hub: set(routes), **routes, "urn:inventory/Unused": set()}
+    colors = derive_type_colors(neighbors)
+    assert colors == derive_type_colors(dict(reversed(list(neighbors.items()))))
+    assert len(set(colors.values())) == len(neighbors)
+    assert all(contrast_ratio(c, "#FFFFFF") >= 4.5 for c in colors.values())
+    assert colors[hub] == derive_type_colors({hub: set()})[hub]
 
 
 def test_default_branding_is_ontobricks_indigo():

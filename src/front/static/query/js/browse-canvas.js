@@ -12,6 +12,7 @@ class BrowseCanvas {
         this.colors = {
             ink: token('text'), muted: token('text-secondary'),
             primary: token('primary'), canvas: token('canvas-warm'), surface: token('surface-warm'),
+            edge: d3.interpolateRgb(token('canvas-warm'), token('text-secondary'))(.38),
             accent: token('primary-selected-text') || token('primary-dark'), tint: token('primary-light')
         };
         this.renderer = new Sigma(this.graph, host, {
@@ -161,7 +162,7 @@ class BrowseCanvas {
         }
         for (const e of view.edges) {
             this.graph.addEdgeWithKey(e.id, e.from, e.to, {
-                label: e.label, groupedAt: e.groupedAt, color: '#c6bfd5', bridge: view.nodes.get(e.from).kind === 'domain'
+                label: e.label, groupedAt: e.groupedAt, color: this.colors.edge, bridge: view.nodes.get(e.from).kind === 'domain'
             });
         }
         const links = view.edges.map(e => ({source: e.from, target: e.to}));

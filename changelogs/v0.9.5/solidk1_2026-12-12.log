@@ -111,3 +111,48 @@ Verification
   9,951 passed, 338 skipped and 8 deselected. An external fixture disabled
   the fake warehouse client for the readiness route test after the standard
   run stalled on retries against test.databricks.com.
+
+Ontology-driven symbols and generated colours in Browse
+=======================================================
+
+Context
+The icon lookup recognised a fixed list of class names and the colour
+palette repeated after 16 types. Browse now uses the loaded domain's
+ontology for any industry and language.
+
+Changes
+1. src/back/objects/digitaltwin/explorer/GraphBrowse.py and
+   src/back/core/helpers/UIBranding.py
+   Return the saved class icon and generate a colour using each type URI,
+   its neighbours and a contrast check for light foreground text.
+2. src/front/static/query/js/browse-type-key.js, browse-canvas.js and
+   src/front/static/query/css/query-browse.css
+   Replace the fixed icon list and palette. Resolve missing or shared
+   icons to unique abbreviations and derive the edge tint from the theme.
+3. tests/units/dtwin/test_progressive_browse.py, tests/units/ui/test_branding.py
+   and tests/units/front/browse-model.cjs
+   Check ontology icons, Unicode labels, collisions, order and contrast.
+4. README.md and docs/user-guide.md
+   Describe entity icon editing, auto-assignment and fallback behaviour.
+
+Modified files
+- README.md
+- docs/user-guide.md
+- src/back/objects/digitaltwin/explorer/GraphBrowse.py
+- src/back/core/helpers/UIBranding.py
+- tests/units/ui/test_branding.py
+- tests/units/dtwin/test_progressive_browse.py
+- src/front/static/query/css/query-browse.css
+- src/front/static/query/js/browse-canvas.js
+- src/front/static/query/js/browse-type-key.js
+- tests/units/front/browse-model.cjs
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+
+Verification
+- 43 focused tests passed. Ruff and JavaScript syntax checks passed.
+- Standalone Chrome verified a 16-type clinical example and a 24-type
+  supply-chain example, including missing or duplicate icons, domain
+  switching, search, legend, group count and paging.
+- Python 3.12.7, uv run --frozen pytest -q -m "not scenario"
+  9,952 passed, 338 skipped and 8 deselected. The same local fixture
+  disabled the dummy warehouse client in one readiness test.

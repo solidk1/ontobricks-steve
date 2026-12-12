@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from decimal import Decimal, ROUND_HALF_UP
 import re
-from typing import Any, Mapping
+from bisect import bisect_left
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass
+from decimal import ROUND_HALF_UP, Decimal
+from hashlib import sha256
+from typing import Any
 
 DEFAULT_APP_TITLE = "OntoBricks"
 DEFAULT_PRIMARY_COLOR = "#4F46E5"
@@ -45,7 +48,7 @@ def _mix_colors(
     """Linearly interpolate from *rgb_a* (ratio=0) to *rgb_b* (ratio=1)."""
     return tuple(
         max(0, min(255, _round_half_up(a * (1.0 - ratio) + b * ratio)))
-        for a, b in zip(rgb_a, rgb_b)
+        for a, b in zip(rgb_a, rgb_b, strict=True)
     )
 
 
@@ -198,6 +201,47 @@ def _contrast_ratio(left: tuple[int, int, int], right: tuple[int, int, int]) -> 
     l2 = _relative_luminance(right)
     lighter, darker = (l1, l2) if l1 >= l2 else (l2, l1)
     return (lighter + 0.05) / (darker + 0.05)
+
+
+def derive_type_colors(neighbors: Mapping[str, set[str]]) -> dict[str, str]:
+    """Generate legible type colours for a complete ontology, including isolated types."""
+    colors: dict[str, str] = {}
+    hues: dict[str, float] = {}
+    occupied: list[float] = []
+    spacing = min(60, 160 / max(1, len(neighbors)))
+    used: set[str] = set()
+    # Start with hubs, breaking ties by URI so query order never affects the key.
+    for uri in sorted(neighbors, key=lambda key: (-len(neighbors[key]), key)):
+        seed = sha256(uri.encode()).digest()
+        start = int.from_bytes(seed[:4], "big") * 360 / 2**32
+        linked = [hues[key] for key in neighbors[uri] if key in hues]
+        # Probe the hue circle at the golden angle. Prefer separation from
+        # direct neighbours, relaxing the target on densely connected graphs.
+        saturation = 0.55 + seed[4] / 1024
+        for attempt in range(64):
+            hue = (start + attempt * 137.507764) % 360
+            pos = bisect_left(occupied, hue)
+            if occupied and attempt < 32:
+                left = occupied[pos - 1]
+                right = occupied[pos % len(occupied)]
+                if min((hue - left) % 360, (right - hue) % 360) < spacing:
+                    continue
+                gap = max(0, 65 - 3 * attempt)
+                if any(abs((hue - other + 180) % 360 - 180) < gap for other in linked):
+                    continue
+            lightness = 0.40 + seed[5] / 2048
+            rgb = _hsl_to_rgb(hue, saturation, lightness)
+            while _contrast_ratio(rgb, _WHITE_RGB) < 4.5:
+                lightness -= 0.02
+                rgb = _hsl_to_rgb(hue, saturation, lightness)
+            color = _rgb_to_hex(rgb)
+            if color not in used or attempt == 63:
+                hues[uri] = hue
+                occupied.insert(pos, hue)
+                colors[uri] = color
+                used.add(color)
+                break
+    return colors
 
 
 def _composite_on_surface(

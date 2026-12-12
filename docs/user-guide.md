@@ -936,11 +936,17 @@ you can access. Changing domains here leaves your editing session unchanged.
 The overview shows declared bridges between those domains. Each record
 exploration stays within one domain.
 
-The legend identifies each visible entity type by colour and symbol. For
-example, subjects use a person icon and treatment arms use a capsule. Types
-without a built-in icon use initials. **Show entity types** uses the same
-symbols. Search marks matches with a dashed outline and keeps the other
-records in context. A solid outline marks the selected record.
+The legend and **Show entity types** use the icons saved in the ontology.
+If an icon is missing or shared, Browse derives distinct short labels from
+the type names. For example, a shipping domain can show **SR** for Shipping
+Route. To customise the icons, edit the entities or use **Auto-assign icons**
+on the ontology map and save the domain. Auto-assign uses the configured
+model. Opening Browse requires no model call.
+
+Browse generates colours from the full catalogue of type identifiers and
+relationships, giving directly connected types priority for contrast.
+Filtering and paging preserve the colours. Search marks matches with a
+dashed outline. A solid outline marks the selected record.
 
 For example, in a clinical trial graph you could follow these steps.
 

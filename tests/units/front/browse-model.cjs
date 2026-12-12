@@ -3,19 +3,30 @@ const {BrowseModel, BrowseHistory} = require('../../../src/front/static/query/js
 const BrowseCanvas = require('../../../src/front/static/query/js/browse-canvas.js');
 const BrowseTypeKey = require('../../../src/front/static/query/js/browse-type-key.js');
 
-// The old six-colour hash gave Subject and TreatmentArm the same colour.
-const types = ['Study', 'StudyCountry', 'Site', 'TreatmentArm', 'Candidate', 'Subject', 'DataQuery',
-    'AdverseEvent', 'TreatmentCycle', 'TumorAssessment', 'EfficacyOutcome', 'CommitteeAction',
-    'Document', 'DocumentField', 'Evidence', 'Citation'].map(name => ({id: 'urn:' + name, name}));
+// No name-based fallback, including for types in the original demo.
+const types = [
+    {id: 'urn:Subject', label: 'Subject'},
+    {id: 'urn:TreatmentArm', name: 'TreatmentArm'},
+    {id: 'urn:Cargo', name: 'Cargo', emoji: '🚢', color: '#1a2b3c'},
+    {id: 'urn:CargoShip', label: 'Shipping Route', emoji: '📦'},
+    {id: 'urn:Depot', label: 'Shipping Region', emoji: '📦'},
+    {id: 'urn:Technician', name: 'Technician', emoji: '👩‍🔧'},
+    {id: 'urn:City', label: '東京', emoji: '<img onerror=alert(1)>'},
+    ...Array.from({length: 45}, (_, i) => ({id: 'urn:Fan' + i, label: 'Fan'}))
+];
 const key = new BrowseTypeKey(types);
-assert.equal(new Set([...key.styles.values()].map(s => s.color)).size, types.length);
 assert.deepEqual(key.styles, new BrowseTypeKey([...types].reverse()).styles);
-assert.equal(key.styles.get('urn:Subject').icon, 'person-fill');
-assert.equal(key.styles.get('urn:TreatmentArm').icon, 'capsule');
-assert.equal(new BrowseTypeKey([{id: '1', label: 'Shipping Route'}]).styles.get('1').initials, 'SR');
+assert.equal(new Set([...key.styles.values()].map(s => s.icon || s.initials)).size, types.length);
+assert.equal(key.styles.get('urn:Subject').initials, 'SU');
+assert.equal(key.styles.get('urn:TreatmentArm').initials, 'TA');
+assert.deepEqual(key.styles.get('urn:Cargo'), {icon: '🚢', color: '#1a2b3c'});
+assert.equal(key.styles.get('urn:Technician').icon, '👩‍🔧');
+assert.equal(key.styles.get('urn:City').initials, '東京');
+assert.equal(key.styles.get('urn:CargoShip').initials, 'SR');
+assert.equal(key.styles.get('urn:Depot').icon, '');
 
 const canvas = Object.assign(Object.create(BrowseCanvas.prototype), {graph: {order: 30}, query: 'subject'});
-const arm = {kind: 'instance', size: 12, label: 'Arm B', color: '#bb4c15', search: 'arm b'};
+const arm = {kind: 'instance', size: 12, label: 'Arm B', color: 'test-color', search: 'arm b'};
 const muted = canvas.reduceNode('b', arm);
 assert.equal(muted.label, arm.label);
 assert.equal(muted.color, arm.color);

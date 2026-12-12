@@ -10,6 +10,7 @@ from back.core.errors import ConflictError, NotFoundError, ValidationError
 from back.core.graphdb import BrowseQueries
 from back.core.graphdb.SearchCachePolicy import SearchCachePolicy
 from back.core.helpers import extract_local_name
+from back.core.helpers.UIBranding import derive_type_colors
 from back.objects.session import DomainSession, get_empty_domain
 from shared.config.constants import DEFAULT_BASE_URI
 
@@ -157,11 +158,19 @@ class GraphBrowse:
     def catalog(self) -> dict:
         """Include ontology types with no instances and preserve business relationships."""
         counts = {r["type_uri"]: int(r["total"]) for r in self.queries.counts()}
+        neighbors: dict[str, set[str]] = {uri: set() for uri in self.classes}
+        for edge in self.edges:
+            source, target = edge["from"], edge["to"]
+            neighbors[source].add(target)
+            neighbors[target].add(source)
+        colors = derive_type_colors(neighbors)
         types = [
             {
                 "id": uri,
                 "label": self._label(c, uri),
                 "name": c.get("name", ""),
+                "emoji": c.get("emoji") or "",
+                "color": colors[uri],
                 "count": counts.get(uri, 0),
             }
             for uri, c in self.classes.items()

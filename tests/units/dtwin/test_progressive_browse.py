@@ -102,7 +102,12 @@ def test_navigation_keeps_explorer_as_default():
 
 def test_types_picker_and_scope(browse):
     service, store = browse
+    service.classes[BASE + "Site"]["emoji"] = "🌐"
     catalog = service.catalog()
+    types = {t["label"]: t for t in catalog["types"]}
+    assert types["Site"]["emoji"] == "🌐"
+    assert types["Study"]["emoji"] == ""
+    assert len({t["color"] for t in types.values()}) == len(types)
     assert {t["label"]: t["count"] for t in catalog["types"]} == {
         "Study": 2,
         "Site": 1,
