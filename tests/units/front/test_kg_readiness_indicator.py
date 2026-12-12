@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PARTIAL = REPO_ROOT / "src/front/templates/partials/dtwin/_kg_status_indicator.html"
 SYNC_JS = REPO_ROOT / "src/front/static/query/js/query-sync.js"
@@ -11,6 +10,7 @@ SYNC_CSS = REPO_ROOT / "src/front/static/query/css/query-sync.css"
 # Sub-pages that must include the readiness indicator next to their title.
 _KG_PAGES = [
     "src/front/templates/partials/dtwin/_query_sigmagraph.html",
+    "src/front/templates/partials/dtwin/_query_browse.html",
     "src/front/templates/partials/dtwin/_query_query.html",
     "src/front/templates/partials/dtwin/_query_dataquality.html",
     "src/front/templates/partials/dtwin/_query_chat.html",
@@ -44,7 +44,7 @@ def test_update_kg_ready_indicators_covers_three_states():
 
 def test_backend_label_covers_lakehouse_neo4j_lakebase():
     js = SYNC_JS.read_text(encoding="utf-8")
-    assert "function _kgBackendLabel()" in js
+    assert "function _kgBackendLabel(backend = _kgBackendKey())" in js
     assert "return 'Lakehouse'" in js
     assert "return 'Neo4j'" in js
     assert "return 'Lakebase'" in js
@@ -56,9 +56,10 @@ def test_backend_badges_include_matching_brand_icons():
     assert "ob-icon-postgresql" in js
     assert "ob-icon-databricks" in js
     assert "ob-icon-neo4j" in js
-    assert "function _kgBackendIconMarkup()" in js
-    ready = js[js.index("Graph ready") : js.index("} else if (tripleStoreStatusUnknown)")]
-    assert "_kgBackendIconMarkup()" in ready
+    assert "function _kgBackendIconMarkup(backend = _kgBackendKey())" in js
+    ready = js[js.index("function _kgGraphBadge(") : js.index("function setKgIndicatorScope(")]
+    assert "_kgBackendIconMarkup(key)" in ready
+    assert "_kgGraphBadge(_kgBackendKey(), true)" in js
     unknown = js[js.index("Status unavailable") : js.index("} else {", js.index("Status unavailable"))]
     assert "_kgBackendIconMarkup()" in unknown
 

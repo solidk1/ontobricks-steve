@@ -35,6 +35,44 @@ assert(canvas.reduceNode('a', {...arm, search: 'subject'}).forceLabel);
 canvas.selected = 'b';
 assert(canvas.reduceNode('b', arm).forceLabel);
 assert(!canvas.reduceNode('b', arm).muted);
+
+// Both directions of the selected record stay legible. A remote record and
+// its DOM overlay must fade together without losing their original styles.
+const flags = new Set();
+const focus = Object.assign(Object.create(BrowseCanvas.prototype), {
+    graph: {
+        order: 4,
+        getNodeAttribute: (id, key) => key === 'kind' ? (id === 'count' ? 'summary' : 'instance') : id,
+        neighbors: () => ['parent', 'child'],
+        hasExtremity: (edge, node) => edge.split('-').includes(node)
+    },
+    colors: {primary: 'accent', dimNode: 'grey', dimEdge: 'pale'},
+    markers: new Map([['remote', {classList: {toggle: (cls, on) => on ? flags.add(cls) : flags.delete(cls)}}]]),
+    renderer: {refresh() {}}
+});
+const record = {...arm, search: 'remote'};
+const relation = {label: 'has', groupedAt: [], color: 'default'};
+focus.highlight('root', '');
+for (const id of ['root', 'parent', 'child']) assert.equal(focus.reduceNode(id, record).color, record.color);
+assert.equal(focus.reduceNode('remote', record).color, 'grey');
+assert.equal(focus.reduceNode('remote', record).label, '');
+assert(flags.has('is-dimmed'));
+for (const edgeId of ['parent-root', 'root-child']) {
+    assert.equal(focus.reduceEdge(edgeId, relation).color, 'accent');
+    assert.equal(focus.reduceEdge(edgeId, relation).label, 'has');
+}
+assert.equal(focus.reduceEdge('remote-child', relation).color, 'pale');
+assert.equal(focus.reduceEdge('remote-child', {...relation, bridge: true}).label, '');
+focus.highlight('root', 'Remote');
+assert(!flags.has('is-dimmed') && flags.has('is-match'));
+assert.equal(focus.reduceNode('remote', record).label, record.label);
+for (const id of ['count', null]) {
+    focus.highlight(id, '');
+    assert.equal(flags.size, 0);
+    assert.equal(focus.reduceNode('remote', record).color, record.color);
+    assert.equal(focus.reduceEdge('remote-child', relation).color, relation.color);
+}
+
 const edge = {direction: 'out', label: 'links'};
 const item = (id, type = 'Site') => ({id, type, label: id, edges: [edge]});
 const small = (...ids) => ({type: 'Site', count: ids.length, edges: [], items: ids.map(id => item(id))});

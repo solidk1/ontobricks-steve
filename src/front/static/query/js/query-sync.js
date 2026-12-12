@@ -803,16 +803,39 @@ function _backendBrandIconClass(backend) {
     return 'ob-icon-postgresql';
 }
 
-function _kgBackendLabel() {
-    var backend = _kgBackendKey();
+function _kgBackendLabel(backend = _kgBackendKey()) {
     if (backend === 'databricks') return 'Lakehouse';
     if (backend === 'neo4j') return 'Neo4j';
     return 'Lakebase';
 }
 
-function _kgBackendIconMarkup() {
-    return '<i class="ob-brand-icon ' + _backendBrandIconClass(_kgBackendKey())
+function _kgBackendIconMarkup(backend = _kgBackendKey()) {
+    return '<i class="ob-brand-icon ' + _backendBrandIconClass(backend)
         + ' ms-1 me-1" aria-hidden="true"></i>';
+}
+
+function _kgGraphBadge(key, hasData) {
+    const backend = _kgBackendLabel(key);
+    const brand = '<span class="opacity-75 ms-1">·' + _kgBackendIconMarkup(key) + backend + '</span>';
+    if (!hasData) {
+        return '<span class="badge bg-secondary-subtle text-secondary border fw-normal">'
+            + '<i class="bi bi-dash-circle me-1"></i>No records' + brand + '</span>';
+    }
+    return '<span class="badge bg-success bg-opacity-10 text-success border border-success fw-normal" '
+        + 'title="The Knowledge Graph is built and ready to use (backend: ' + backend + ').">'
+        + '<i class="bi bi-check-circle-fill me-1"></i>Graph ready' + brand + '</span>';
+}
+
+// A separate domain has its own catalog. Only the session domain receives
+// background readiness updates and can offer a link to its Build page.
+function setKgIndicatorScope(el, backend, hasData) {
+    if (backend) {
+        el.dataset.kgBackend = backend;
+        el.innerHTML = _kgGraphBadge(backend, hasData);
+    } else if (el.dataset.kgBackend) {
+        delete el.dataset.kgBackend;
+        updateKgReadyIndicators();
+    }
 }
 
 function updateKgReadyIndicators() {
@@ -830,10 +853,7 @@ function updateKgReadyIndicators() {
             + 'title="Confirming the graph status in the background…">'
             + '<span class="spinner-border spinner-border-sm me-1 kg-status-spinner"></span>Checking…</span>';
     } else if (tripleStoreHasData) {
-        html = '<span class="badge bg-success bg-opacity-10 text-success border border-success fw-normal" '
-            + 'title="The Knowledge Graph is built and ready to use (backend: ' + backend + ').">'
-            + '<i class="bi bi-check-circle-fill me-1"></i>Graph ready'
-            + '<span class="opacity-75 ms-1">·' + _kgBackendIconMarkup() + backend + '</span></span>';
+        html = _kgGraphBadge(_kgBackendKey(), true);
     } else if (tripleStoreStatusUnknown) {
         // The probe could not reach the engine, so we do not know either way.
         // Offering "Go to Build" here would invite a needless rebuild.
@@ -851,7 +871,9 @@ function updateKgReadyIndicators() {
             + '</span>';
     }
 
-    els.forEach(function(el) { el.innerHTML = html; });
+    els.forEach(function(el) {
+        if (!el.dataset.kgBackend) el.innerHTML = html;
+    });
 }
 
 // One-time delegated handler: any "Go to Build" button jumps to the Build

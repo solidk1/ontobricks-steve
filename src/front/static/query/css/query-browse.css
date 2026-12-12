@@ -114,6 +114,11 @@
 .browse-marker.is-match .browse-symbol { outline: 2px dashed var(--db-text); outline-offset: 2px; }
 .browse-marker.is-selected .browse-symbol { outline: 2px solid var(--db-text); outline-offset: 2px; }
 .browse-marker.is-selected { z-index: 2; }
+.browse-marker.is-dimmed {
+    filter: grayscale(1);
+    opacity: .3;
+    z-index: 0;
+}
 #browse-graph .browse-badge {
     position: absolute;
     inset: -.62em auto auto 1.42em;

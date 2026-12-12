@@ -119,7 +119,10 @@ window.GraphBrowse = (() => {
         const {domain, root, inferred, types} = model.state;
         view = model.project();
         if (!view.nodes.has(selected)) selected = null;
-        const name = model.overview.domains.find(d => d.id === domain)?.label;
+        const entry = model.overview.domains.find(d => d.id === domain);
+        const name = entry?.label;
+        setKgIndicatorScope($('section').querySelector('[data-kg-status]'),
+            domain !== model.overview.current && entry?.graph_backend, types.some(type => type.count > 0));
         $('domain').value = domain;
         $('inferred').checked = inferred;
         $('types').hidden = !root;
@@ -149,6 +152,10 @@ window.GraphBrowse = (() => {
         const node = view.nodes.get(selected);
         if (showDetails && node?.kind === 'instance') details(node);
         else closeDetail();
+        // Redrawing replaces the clicked + button or picker row.
+        if (node && document.activeElement === document.body && $('section').classList.contains('active')) {
+            $('graph').focus({preventScroll: true});
+        }
     }
 
     function select(id, withDetails = true) {
@@ -355,7 +362,7 @@ window.GraphBrowse = (() => {
         $('collapse').onclick = () => edit(d => d.collapse(view.nodes.get(selected)));
         $('pin').onclick = () => edit(d => d.togglePin(view.nodes.get(selected)));
         $('details').onclick = () => details(view.nodes.get(selected));
-        $('close-detail').onclick = closeDetail;
+        $('close-detail').onclick = () => { closeDetail(); $('graph').focus({preventScroll: true}); };
         $('close-picker').onclick = () => { cancel(); closePicker(); $('graph').focus(); };
         $('prev').onclick = () => { picker.cursors.pop(); candidates(); };
         $('next').onclick = () => { picker.cursors.push(picker.next); candidates(); };

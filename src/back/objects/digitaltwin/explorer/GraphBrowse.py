@@ -8,6 +8,7 @@ from urllib.parse import unquote
 
 from back.core.errors import ConflictError, NotFoundError, ValidationError
 from back.core.graphdb import BrowseQueries
+from back.core.graphdb.GraphDBFactory import normalize_graph_backend
 from back.core.graphdb.SearchCachePolicy import SearchCachePolicy
 from back.core.helpers import extract_local_name
 from back.core.helpers.UIBranding import derive_type_colors
@@ -75,7 +76,11 @@ class GraphBrowse:
                 section = data.get("versions", {}).get(str(version), data)
                 ontology = section.get("ontology", {})
             nodes.append(
-                {"id": folder, "label": info.get("name") or folder.replace("_", " ")}
+                {
+                    "id": folder,
+                    "label": info.get("name") or folder.replace("_", " "),
+                    "graph_backend": normalize_graph_backend(info.get("graph_backend")),
+                }
             )
             for cls in ontology.get("classes", []):
                 for bridge in cls.get("bridges") or []:
@@ -88,7 +93,7 @@ class GraphBrowse:
             for a, b, label in sorted(links)
             if b in visible
         ]
-        return {"domains": nodes, "edges": edges}
+        return {"current": active, "domains": nodes, "edges": edges}
 
     def _uri(self, item: dict) -> str:
         value = item.get("uri") or item.get("name") or item.get("localName", "")

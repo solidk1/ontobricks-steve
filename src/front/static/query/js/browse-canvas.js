@@ -9,10 +9,12 @@ class BrowseCanvas {
         this.graph = new graphology.Graph({multi: true, type: 'directed'});
         const style = getComputedStyle(host);
         const token = key => style.getPropertyValue('--db-' + key).trim();
+        const grey = d3.interpolateRgb(token('surface-warm'), token('text-secondary'));
         this.colors = {
             ink: token('text'), muted: token('text-secondary'),
             primary: token('primary'), canvas: token('canvas-warm'), surface: token('surface-warm'),
             edge: d3.interpolateRgb(token('canvas-warm'), token('text-secondary'))(.38),
+            dimNode: grey(.2), dimEdge: grey(.12),
             accent: token('primary-selected-text') || token('primary-dark'), tint: token('primary-light')
         };
         this.renderer = new Sigma(this.graph, host, {
@@ -23,12 +25,7 @@ class BrowseCanvas {
             defaultDrawNodeLabel: this.drawLabel.bind(this), defaultDrawNodeHover: this.drawLabel.bind(this),
             minCameraRatio: .12, maxCameraRatio: 4, stagePadding: 85,
             nodeReducer: (id, attributes) => this.reduceNode(id, attributes),
-            edgeReducer: (id, a) => {
-                const active = this.graph.hasExtremity(id, this.selected);
-                const showLabel = a.bridge || (active && !a.groupedAt.includes(this.selected));
-                return {...a, size: active ? 1.8 : 1, color: active ? this.colors.primary : a.color,
-                    label: showLabel ? a.label : '', forceLabel: showLabel};
-            }
+            edgeReducer: (id, attributes) => this.reduceEdge(id, attributes)
         });
         this.renderer.on('afterRender', () => this.positionMarkers());
         this.bindPointer();
@@ -42,21 +39,43 @@ class BrowseCanvas {
             }, {attributes: ['x', 'y']}));
     }
 
+    isDimmed(id, hit) {
+        return !!this.neighborhood && !this.neighborhood.has(id) && !hit;
+    }
+
     reduceNode(id, a) {
         const active = id === this.selected;
         const hit = !!this.query && a.search.includes(this.query);
+        if (this.isDimmed(id, hit)) {
+            return {...a, color: this.colors.dimNode, label: '', forceLabel: false, zIndex: 0};
+        }
         return {...a, muted: !!this.query && !hit && !active,
             size: a.size + (active ? 2 : 0), highlighted: active, zIndex: active ? 3 : hit ? 2 : 1,
             forceLabel: a.kind !== 'instance' || active || hit || this.graph.order < 17};
     }
 
+    reduceEdge(id, a) {
+        const active = this.selected && this.graph.hasExtremity(id, this.selected);
+        if (this.neighborhood && !active) {
+            return {...a, color: this.colors.dimEdge, label: '', forceLabel: false, size: 1};
+        }
+        const showLabel = a.bridge || (active && !a.groupedAt.includes(this.selected));
+        return {...a, size: active ? 1.8 : 1, color: active ? this.colors.primary : a.color,
+            label: showLabel ? a.label : '', forceLabel: !!showLabel};
+    }
+
     highlight(selected, query) {
         this.selected = selected;
         this.query = query.trim().toLowerCase();
+        // A count is a paging control. Its members link to the parent, not the count.
+        this.neighborhood = selected && this.graph.getNodeAttribute(selected, 'kind') !== 'summary'
+            ? new Set([selected, ...this.graph.neighbors(selected)]) : null;
         for (const [id, marker] of this.markers) {
             const search = this.graph.getNodeAttribute(id, 'search');
+            const hit = !!this.query && search.includes(this.query);
             marker.classList.toggle('is-selected', id === selected);
-            marker.classList.toggle('is-match', !!this.query && search.includes(this.query));
+            marker.classList.toggle('is-match', hit);
+            marker.classList.toggle('is-dimmed', this.isDimmed(id, hit));
         }
         this.renderer.refresh();
     }

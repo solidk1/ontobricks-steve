@@ -238,7 +238,11 @@ def test_registry_only_projects_allowed_bridges_and_preserves_edit_session():
         }
     ]
     data = {
-        "info": {"name": "Supply Chain", "status": "PUBLISHED"},
+        "info": {
+            "name": "Supply Chain",
+            "status": "PUBLISHED",
+            "graph_backend": "databricks",
+        },
         "versions": {"3": {"ontology": {"classes": [{"name": "Supply"}]}}},
     }
     registry = SimpleNamespace(
@@ -246,7 +250,12 @@ def test_registry_only_projects_allowed_bridges_and_preserves_edit_session():
     )
     overview = GraphBrowse.overview(active, registry, ["trials", "other"])
     assert overview["edges"] == [{"from": "trials", "to": "other", "label": "Uses"}]
-    assert overview["domains"][1] == {"id": "other", "label": "Supply Chain"}
+    assert overview["current"] == "trials"
+    assert overview["domains"][1] == {
+        "id": "other",
+        "label": "Supply Chain",
+        "graph_backend": "databricks",
+    }
     target = GraphBrowse.published(active, registry, "other")
     assert target.get_classes()[0]["name"] == "Supply"
     assert (target.domain_folder, target.current_version) == ("other", "3")
@@ -267,7 +276,9 @@ async def test_unresolved_identity_only_sees_loaded_domain(monkeypatch, role, em
     state = SimpleNamespace(user_role=role, user_email=email, user_domain_role="viewer")
     session = SimpleNamespace(request=SimpleNamespace(state=state, headers={}))
     result = await routes.browse_domains(session, None)
-    assert result["domains"] == [{"id": "trials", "label": "Clinical Trial"}]
+    assert result["domains"] == [
+        {"id": "trials", "label": "Clinical Trial", "graph_backend": "lakebase"}
+    ]
 
 
 def test_denied_target_fails_before_registry_or_graph_reads(monkeypatch):

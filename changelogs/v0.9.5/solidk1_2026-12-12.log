@@ -203,3 +203,50 @@ Verification
 - uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
   338 skipped and 8 deselected. The local readiness fixture disabled the
   dummy warehouse client in one test.
+
+Show graph readiness and highlight direct connections in Browse
+==============================================================
+
+Context
+Browse needed the same backend indicator and selection cues as Explorer.
+Browse can open a published domain while the editing session stays on a
+different domain.
+
+Changes
+1. src/back/objects/digitaltwin/explorer/GraphBrowse.py
+   Identify the current domain and the configured backend of each visible
+   domain in the existing overview response.
+2. src/front/templates/partials/dtwin/_query_browse.html and
+   src/front/static/query/js/query-sync.js
+   Share the graph readiness badge. Keep other domains' catalog results
+   separate from the editing session's background checks.
+3. src/front/static/query/js/query-browse.js
+   Restore the badge on navigation and keyboard focus after expansion or
+   closing the attributes panel.
+4. src/front/static/query/js/browse-canvas.js and
+   src/front/static/query/css/query-browse.css
+   Keep direct neighbors and search hits visible. Fade unrelated markers
+   and edges and suppress their labels until selection clears.
+5. tests/units/dtwin/test_progressive_browse.py, tests/units/front/browse-model.cjs
+   and tests/units/front/test_kg_readiness_indicator.py
+   Cover domain metadata, the shared indicator and selection rendering.
+
+Modified files
+- src/back/objects/digitaltwin/explorer/GraphBrowse.py
+- src/front/templates/partials/dtwin/_query_browse.html
+- src/front/static/query/css/query-browse.css
+- src/front/static/query/js/browse-canvas.js
+- src/front/static/query/js/query-browse.js
+- src/front/static/query/js/query-sync.js
+- tests/units/dtwin/test_progressive_browse.py
+- tests/units/front/browse-model.cjs
+- tests/units/front/test_kg_readiness_indicator.py
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+
+Verification
+- Standalone Chrome checked backend changes, history, selection, expansion,
+  search, Escape, canvas clicks and the mobile header on synthetic data.
+- JavaScript syntax, Browse model tests and Ruff checks passed.
+- uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
+  338 skipped and 8 deselected. The local readiness fixture disabled the
+  dummy warehouse client in one test.
