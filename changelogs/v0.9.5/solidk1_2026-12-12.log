@@ -250,3 +250,29 @@ Verification
 - uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
   338 skipped and 8 deselected. The local readiness fixture disabled the
   dummy warehouse client in one test.
+
+Bold highlighted relationship labels in Browse
+===============================================
+
+Context
+Highlighted edges kept their regular text weight, making their labels
+hard to distinguish from the surrounding graph.
+
+Changes
+1. src/front/static/query/js/browse-canvas.js
+   Use bold relationship text during selection and restore regular weight
+   on deselection. Keep the existing size, color and label visibility.
+2. tests/units/front/browse-model.cjs
+   Check the font weight during selection, search and clearing.
+
+Modified files
+- src/front/static/query/js/browse-canvas.js
+- tests/units/front/browse-model.cjs
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+
+Verification
+- Chrome drew bold relationship text for domains, types and records.
+  Escape restored regular weight on the domain bridge.
+- uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
+  338 skipped and 8 deselected. The local readiness fixture disabled the
+  dummy warehouse client in one test.

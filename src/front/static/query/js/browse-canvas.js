@@ -77,7 +77,13 @@ class BrowseCanvas {
             marker.classList.toggle('is-match', hit);
             marker.classList.toggle('is-dimmed', this.isDimmed(id, hit));
         }
-        this.renderer.refresh();
+        // Only highlighted edges have labels during selection. Sigma redraws on a setting change.
+        const weight = selected ? 'bold' : 'normal';
+        if (this.renderer.getSetting('edgeLabelWeight') !== weight) {
+            this.renderer.setSetting('edgeLabelWeight', weight);
+        } else {
+            this.renderer.refresh();
+        }
     }
 
     drawLabel(ctx, data, settings) {

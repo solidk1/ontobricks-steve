@@ -48,11 +48,17 @@ const focus = Object.assign(Object.create(BrowseCanvas.prototype), {
     },
     colors: {primary: 'accent', dimNode: 'grey', dimEdge: 'pale'},
     markers: new Map([['remote', {classList: {toggle: (cls, on) => on ? flags.add(cls) : flags.delete(cls)}}]]),
-    renderer: {refresh() {}}
+    renderer: {
+        edgeLabelWeight: 'normal',
+        getSetting(key) { return this[key]; },
+        setSetting(key, value) { this[key] = value; },
+        refresh() {}
+    }
 });
 const record = {...arm, search: 'remote'};
 const relation = {label: 'has', groupedAt: [], color: 'default'};
 focus.highlight('root', '');
+assert.equal(focus.renderer.edgeLabelWeight, 'bold');
 for (const id of ['root', 'parent', 'child']) assert.equal(focus.reduceNode(id, record).color, record.color);
 assert.equal(focus.reduceNode('remote', record).color, 'grey');
 assert.equal(focus.reduceNode('remote', record).label, '');
@@ -64,10 +70,12 @@ for (const edgeId of ['parent-root', 'root-child']) {
 assert.equal(focus.reduceEdge('remote-child', relation).color, 'pale');
 assert.equal(focus.reduceEdge('remote-child', {...relation, bridge: true}).label, '');
 focus.highlight('root', 'Remote');
+assert.equal(focus.renderer.edgeLabelWeight, 'bold');
 assert(!flags.has('is-dimmed') && flags.has('is-match'));
 assert.equal(focus.reduceNode('remote', record).label, record.label);
 for (const id of ['count', null]) {
     focus.highlight(id, '');
+    assert.equal(focus.renderer.edgeLabelWeight, id ? 'bold' : 'normal');
     assert.equal(flags.size, 0);
     assert.equal(focus.reduceNode('remote', record).color, record.color);
     assert.equal(focus.reduceEdge('remote-child', relation).color, relation.color);
