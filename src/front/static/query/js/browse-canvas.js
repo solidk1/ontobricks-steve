@@ -4,13 +4,13 @@ class BrowseCanvas {
         this.host = host;
         this.actions = actions;
         this.positions = new Map();
-        this.badges = new Map();
+        this.markers = new Map();
         this.auto = true;
         this.graph = new graphology.Graph({multi: true, type: 'directed'});
         const style = getComputedStyle(host);
         const token = key => style.getPropertyValue('--db-' + key).trim();
         this.colors = {
-            ink: token('text'), muted: token('text-secondary'), faint: token('border'),
+            ink: token('text'), muted: token('text-secondary'),
             primary: token('primary'), canvas: token('canvas-warm'), surface: token('surface-warm'),
             accent: token('primary-selected-text') || token('primary-dark'), tint: token('primary-light')
         };
@@ -24,11 +24,12 @@ class BrowseCanvas {
             nodeReducer: (id, attributes) => this.reduceNode(id, attributes),
             edgeReducer: (id, a) => {
                 const active = this.graph.hasExtremity(id, this.selected);
+                const showLabel = a.bridge || (active && !a.groupedAt.includes(this.selected));
                 return {...a, size: active ? 1.8 : 1, color: active ? this.colors.primary : a.color,
-                    label: active || a.bridge ? a.label : '', forceLabel: active || a.bridge};
+                    label: showLabel ? a.label : '', forceLabel: showLabel};
             }
         });
-        this.renderer.on('afterRender', () => this.positionBadges());
+        this.renderer.on('afterRender', () => this.positionMarkers());
         this.bindPointer();
         this.simulation = d3.forceSimulation().stop().velocityDecay(.43).alphaDecay(.04)
             .force('charge', d3.forceManyBody().strength(n => n.kind === 'instance' ? -190 : -360))
@@ -42,10 +43,21 @@ class BrowseCanvas {
 
     reduceNode(id, a) {
         const active = id === this.selected;
-        const match = !this.query || a.search.includes(this.query);
-        return {...a, color: match ? a.color : this.colors.faint, label: match ? a.label : '',
-            size: a.size + (active ? 2 : 0), highlighted: active, zIndex: active ? 3 : 1,
-            forceLabel: match && (a.kind !== 'instance' || active || this.graph.order < 17)};
+        const hit = !!this.query && a.search.includes(this.query);
+        return {...a, muted: !!this.query && !hit && !active,
+            size: a.size + (active ? 2 : 0), highlighted: active, zIndex: active ? 3 : hit ? 2 : 1,
+            forceLabel: a.kind !== 'instance' || active || hit || this.graph.order < 17};
+    }
+
+    highlight(selected, query) {
+        this.selected = selected;
+        this.query = query.trim().toLowerCase();
+        for (const [id, marker] of this.markers) {
+            const search = this.graph.getNodeAttribute(id, 'search');
+            marker.classList.toggle('is-selected', id === selected);
+            marker.classList.toggle('is-match', !!this.query && search.includes(this.query));
+        }
+        this.renderer.refresh();
     }
 
     drawLabel(ctx, data, settings) {
@@ -62,8 +74,9 @@ class BrowseCanvas {
             ctx.fillStyle = color;
             ctx.fillText(short, x, baseline);
         };
-        text(data.label, y, data.kind === 'domain' ? '650 15px' : '600 12px', c.ink);
+        text(data.label, y, data.kind === 'domain' ? '650 15px' : '600 12px', data.muted ? c.muted : c.ink);
         if (data.caption) text(data.caption, y + 16, '11px', c.muted);
+        if (data.progress) text(data.progress, y + 16, '11px', c.muted);
         if (data.countText) {
             ctx.font = '650 11px ' + settings.labelFont;
             const w = ctx.measureText(data.countText).width + 20;
@@ -75,12 +88,16 @@ class BrowseCanvas {
             ctx.fill();
             ctx.fillStyle = c.accent;
             ctx.fillText(data.countText, x, y + 21);
-            if (data.progress) text(data.progress, y + 44, '11px', c.muted);
         }
         ctx.restore();
     }
 
-    updateBadge(node) {
+    addMarker(node, symbol) {
+        const marker = document.createElement('div');
+        marker.className = 'browse-marker';
+        marker.append(symbol);
+        this.markers.set(node.id, marker);
+        this.host.append(marker);
         if (!node.missing) return;
         const button = document.createElement('button');
         button.type = 'button';
@@ -92,35 +109,31 @@ class BrowseCanvas {
             event.stopPropagation();
             this.actions.expand(node);
         };
-        this.badges.set(node.id, button);
-        this.host.append(button);
+        marker.append(button);
     }
 
-    positionBadges() {
-        for (const [id, button] of this.badges) {
+    positionMarkers() {
+        for (const [id, marker] of this.markers) {
             const data = this.renderer.getNodeDisplayData(id);
             if (!data) continue;
             const p = this.renderer.graphToViewport(this.graph.getNodeAttributes(id));
             const radius = this.renderer.scaleSize(data.size);
-            button.style.fontSize = radius + 'px';
-            button.style.transform = 'translate(' + (p.x + radius * .33) + 'px,' + (p.y - radius * 1.57) + 'px)';
+            marker.style.fontSize = radius + 'px';
+            marker.style.transform = 'translate(' + (p.x - radius) + 'px,' + (p.y - radius) + 'px)';
         }
     }
 
-    render(view, selected, query, saved) {
+    render(view, typeKey, saved) {
         this.simulation.stop();
         this.dragged = null;
-        this.selected = selected;
-        this.query = query;
         if (saved) {
             this.positions = new Map(saved.positions);
             this.auto = saved.auto;
         }
-        for (const badge of this.badges.values()) badge.remove();
-        this.badges.clear();
+        for (const marker of this.markers.values()) marker.remove();
+        this.markers.clear();
         this.graph.clear();
         const points = [];
-        const palette = ['#7256ad', '#177e86', '#af5c2f', '#466dbe', '#a74773', '#40734a'];
         const neighbors = new Map();
         for (const e of view.edges) {
             if (!neighbors.has(e.to)) neighbors.set(e.to, e.from);
@@ -134,21 +147,21 @@ class BrowseCanvas {
             Object.assign(p, {kind: n.kind, fx: n.pinned ? p.x : null, fy: n.pinned ? p.y : null});
             points.push(p);
             this.positions.set(n.id, p);
-            const colorIndex = [...(n.type || n.id)].reduce((a, b) => a + b.charCodeAt(0), 0) % palette.length;
-            const progress = n.loaded ? n.loaded + ' shown · ' + (n.count - n.loaded) + ' remaining' : 'Collapsed group';
+            const type = n.type || n.id, group = n.kind === 'summary';
+            const style = typeKey.styles.get(type);
+            if (style) this.addMarker(n, typeKey.symbol(type, group ? n.count : undefined));
             this.graph.addNode(n.id, {
-                x: p.x, y: p.y, label: n.label, kind: n.kind,
+                x: p.x, y: p.y, label: group ? n.label + ' group' : n.label, kind: n.kind,
                 size: {domain: 26, type: 17, summary: 19, instance: 12}[n.kind],
-                color: n.kind === 'domain' ? this.colors.primary : palette[colorIndex],
-                caption: n.caption, countText: n.count?.toLocaleString(),
-                progress: n.kind === 'summary' ? progress : '',
+                color: style?.color || this.colors.primary,
+                caption: n.caption, countText: group ? '' : n.count?.toLocaleString(),
+                progress: group ? n.loaded + ' of ' + n.count.toLocaleString() + ' shown' : '',
                 search: [n.label, n.caption, n.name, n.key].join(' ').toLowerCase()
             });
-            this.updateBadge(n);
         }
         for (const e of view.edges) {
             this.graph.addEdgeWithKey(e.id, e.from, e.to, {
-                label: e.label, color: '#c6bfd5', bridge: view.nodes.get(e.from).kind === 'domain'
+                label: e.label, groupedAt: e.groupedAt, color: '#c6bfd5', bridge: view.nodes.get(e.from).kind === 'domain'
             });
         }
         const links = view.edges.map(e => ({source: e.from, target: e.to}));
@@ -157,7 +170,6 @@ class BrowseCanvas {
         this.renderer.setCustomBBox(null);
         if (saved) this.renderer.getCamera().setState(saved.camera);
         else if (this.auto) this.reflow();
-        this.renderer.refresh();
     }
 
     reflow() {
@@ -216,3 +228,5 @@ class BrowseCanvas {
         });
     }
 }
+
+if (typeof module !== 'undefined') module.exports = BrowseCanvas;

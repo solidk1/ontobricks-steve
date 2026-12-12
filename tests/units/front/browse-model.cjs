@@ -1,5 +1,29 @@
 const assert = require('node:assert/strict');
 const {BrowseModel, BrowseHistory} = require('../../../src/front/static/query/js/browse-model.js');
+const BrowseCanvas = require('../../../src/front/static/query/js/browse-canvas.js');
+const BrowseTypeKey = require('../../../src/front/static/query/js/browse-type-key.js');
+
+// The old six-colour hash gave Subject and TreatmentArm the same colour.
+const types = ['Study', 'StudyCountry', 'Site', 'TreatmentArm', 'Candidate', 'Subject', 'DataQuery',
+    'AdverseEvent', 'TreatmentCycle', 'TumorAssessment', 'EfficacyOutcome', 'CommitteeAction',
+    'Document', 'DocumentField', 'Evidence', 'Citation'].map(name => ({id: 'urn:' + name, name}));
+const key = new BrowseTypeKey(types);
+assert.equal(new Set([...key.styles.values()].map(s => s.color)).size, types.length);
+assert.deepEqual(key.styles, new BrowseTypeKey([...types].reverse()).styles);
+assert.equal(key.styles.get('urn:Subject').icon, 'person-fill');
+assert.equal(key.styles.get('urn:TreatmentArm').icon, 'capsule');
+assert.equal(new BrowseTypeKey([{id: '1', label: 'Shipping Route'}]).styles.get('1').initials, 'SR');
+
+const canvas = Object.assign(Object.create(BrowseCanvas.prototype), {graph: {order: 30}, query: 'subject'});
+const arm = {kind: 'instance', size: 12, label: 'Arm B', color: '#bb4c15', search: 'arm b'};
+const muted = canvas.reduceNode('b', arm);
+assert.equal(muted.label, arm.label);
+assert.equal(muted.color, arm.color);
+assert(muted.muted);
+assert(canvas.reduceNode('a', {...arm, search: 'subject'}).forceLabel);
+canvas.selected = 'b';
+assert(canvas.reduceNode('b', arm).forceLabel);
+assert(!canvas.reduceNode('b', arm).muted);
 const edge = {direction: 'out', label: 'links'};
 const item = (id, type = 'Site') => ({id, type, label: id, edges: [edge]});
 const small = (...ids) => ({type: 'Site', count: ids.length, edges: [], items: ids.map(id => item(id))});
@@ -40,6 +64,9 @@ async function read(_, action, args) {
     await model.badges(read);
     assert.equal(nodes().get('D').missing, 40);
     assert.equal(nodes().get(summary.id).loaded, 25);
+    const {edges} = model.project();
+    assert.deepEqual(edges.find(e => e.to === summary.id).groupedAt, []);
+    assert.deepEqual(edges.find(e => e.to === '1').groupedAt, ['D']);
     const pageOne = model.copy();
     await model.expand(summary, read, true);
     await model.badges(read);

@@ -196,7 +196,8 @@ generated SQL inspection, and triple-shaped results that open in Explorer.
 Open [**Knowledge Graph → Browse**](docs/user-guide.md#browse) to start with
 a business domain and choose an entity type before searching for a record.
 For example, choose a study to see its direct relationships, then open one
-country's sites in pages of 25. Explorer remains the default view.
+country's sites in pages of 25. Match each record's colour and symbol to
+the legend. A numbered double ring represents a group. Explorer remains the default view.
 
 See the [SPARQL Playground guide](docs/user-guide.md#sparql-playground),
 [Get Started](docs/getting-started.md), and

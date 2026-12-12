@@ -115,10 +115,14 @@ class BrowseModel {
     project(includeHidden = false) {
         const {domain, types, root, pins, branches, hidden, missing} = this.state;
         const nodes = new Map(), edges = new Map();
-        const connect = (from, to, edge) => {
+        const connect = (from, to, edge, grouped = false) => {
+            const owner = from;
             if (edge.direction === 'in') [from, to] = [to, from];
             const id = JSON.stringify([from, to, edge.predicate || edge.label]);
-            edges.set(id, {id, from, to, label: edge.label});
+            if (!edges.has(id)) edges.set(id, {id, from, to, label: edge.label, groupedAt: []});
+            // A group already carries this relationship label for its owner.
+            // Selecting a member should still show the individual edge label.
+            if (grouped) edges.get(id).groupedAt.push(owner);
         };
         if (!root) {
             for (const item of domain ? types : this.overview.domains) {
@@ -147,7 +151,7 @@ class BrowseModel {
                     }
                     for (const item of group.items) {
                         add(item);
-                        for (const edge of item.edges) connect(source, item.id, edge);
+                        for (const edge of item.edges) connect(source, item.id, edge, group.edges.length > 0);
                     }
                 }
             }

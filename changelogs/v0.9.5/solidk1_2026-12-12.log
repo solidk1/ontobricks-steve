@@ -67,3 +67,47 @@ Verification
   mobile layout and switching between Explorer and Browse using synthetic data.
 - JavaScript syntax, Ruff for new Python files and the local Sphinx build passed.
 - No live Databricks workspace or customer data was used.
+
+Distinct entity types and groups in Browse
+==========================================
+
+Context
+A treatment arm and its subjects shared a colour. Search also removed
+labels from surrounding records, leaving blank circles.
+
+Changes
+1. src/front/static/query/js/browse-type-key.js and src/front/templates/dtwin.html
+   Assign colours across the full type catalogue and pair each with a
+   Bootstrap icon or initials. Keep them stable while filtering and paging.
+2. src/front/static/query/js/browse-canvas.js and browse-model.js
+   Preserve context while searching, draw group totals inside double rings,
+   and show the common relationship label once for the group. Selecting a
+   member still shows its own relationship label.
+3. src/front/static/query/js/query-browse.js, src/front/static/query/css/query-browse.css
+   and src/front/templates/partials/dtwin/_query_browse.html
+   Match symbols across nodes, filters and the visible type legend.
+4. tests/units/front/browse-model.cjs, README.md and docs/user-guide.md
+   Cover colour assignment, search and group labels. Document the legend.
+
+Modified files
+- README.md
+- docs/user-guide.md
+- src/front/static/query/css/query-browse.css
+- src/front/static/query/js/browse-canvas.js
+- src/front/static/query/js/browse-model.js
+- src/front/static/query/js/browse-type-key.js
+- src/front/static/query/js/query-browse.js
+- src/front/templates/dtwin.html
+- src/front/templates/partials/dtwin/_query_browse.html
+- tests/units/front/browse-model.cjs
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+
+Verification
+- JavaScript syntax checks and node tests/units/front/browse-model.cjs passed.
+- Standalone Chrome passed the synthetic treatment arm test with 156 subjects,
+  including a page of 25 members, search outlines and the matching legend.
+  Zoom, paging, history, filters, mobile layout and Explorer switching passed.
+- Python 3.12.7, uv run --frozen pytest -q -m "not scenario"
+  9,951 passed, 338 skipped and 8 deselected. An external fixture disabled
+  the fake warehouse client for the readiness route test after the standard
+  run stalled on retries against test.databricks.com.

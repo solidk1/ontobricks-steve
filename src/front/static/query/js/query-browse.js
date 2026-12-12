@@ -127,7 +127,7 @@ window.GraphBrowse = (() => {
         $('back').disabled = history.index <= 0;
         $('forward').disabled = history.index >= history.entries.length - 1;
         $('total').textContent = view.nodes.size + ' nodes · ' + view.edges.length + ' relationships';
-        $('count-key').hidden = !domain;
+        $('count-key').hidden = !domain || !!root;
         $('plus-key').hidden = !root;
         $('hint').textContent = root ? name + ' / ' + root.label + ' · Use + for one hop. Right-click for more actions.'
             : domain ? name + ' · Choose an entity type to browse its records.'
@@ -141,10 +141,11 @@ window.GraphBrowse = (() => {
         $('reset').lastChild.textContent = ' ' + reset;
         $('reset').title = reset;
         $('reset').setAttribute('aria-label', reset);
-        canvas.render(view, selected, $('search').value.toLowerCase(), saved);
+        const typeKey = new BrowseTypeKey(types);
+        canvas.render(view, typeKey, saved);
         $('auto').checked = canvas.auto;
         updateSelection();
-        renderFilters();
+        renderTypeKey(typeKey);
         const node = view.nodes.get(selected);
         if (showDetails && node?.kind === 'instance') details(node);
         else closeDetail();
@@ -164,8 +165,7 @@ window.GraphBrowse = (() => {
 
     function updateSelection() {
         const n = view.nodes.get(selected);
-        canvas.selected = selected;
-        canvas.renderer.refresh();
+        canvas.highlight(selected, $('search').value);
         $('selection').hidden = !n;
         if (!n) return;
         const instance = n.kind === 'instance', group = n.kind === 'summary';
@@ -293,10 +293,19 @@ window.GraphBrowse = (() => {
         }
     }
 
-    function renderFilters() {
-        const host = $('checks');
+    function renderTypeKey(typeKey) {
+        const host = $('checks'), legend = $('legend');
+        const visible = new Set([...view.nodes.values()].map(n => n.type));
         host.replaceChildren();
+        legend.replaceChildren();
+        legend.hidden = !model.state.root || !view.nodes.size;
         for (const type of model.state.types) {
+            if (visible.has(type.id)) {
+                const entry = document.createElement('span');
+                entry.setAttribute('role', 'listitem');
+                entry.append(typeKey.symbol(type.id), type.label);
+                legend.append(entry);
+            }
             const label = document.createElement('label'), input = document.createElement('input');
             input.type = 'checkbox';
             input.className = 'form-check-input mt-0';
@@ -308,7 +317,7 @@ window.GraphBrowse = (() => {
             };
             const count = document.createElement('small');
             count.textContent = type.count.toLocaleString();
-            label.append(input, type.label, count);
+            label.append(input, typeKey.symbol(type.id), type.label, count);
             host.append(label);
         }
     }
@@ -360,10 +369,7 @@ window.GraphBrowse = (() => {
             $('prev').disabled = $('next').disabled = true;
             searchTimer = setTimeout(candidates, 230);
         };
-        $('search').oninput = () => {
-            canvas.query = $('search').value.trim().toLowerCase();
-            canvas.renderer.refresh();
-        };
+        $('search').oninput = () => canvas.highlight(selected, $('search').value);
         $('search').onkeydown = e => {
             if (e.key !== 'Enter') return;
             const hit = [...view.nodes.values()].find(n => canvas.graph.getNodeAttribute(n.id, 'search').includes(canvas.query));

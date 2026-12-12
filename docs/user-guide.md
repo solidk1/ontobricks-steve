@@ -936,6 +936,12 @@ you can access. Changing domains here leaves your editing session unchanged.
 The overview shows declared bridges between those domains. Each record
 exploration stays within one domain.
 
+The legend identifies each visible entity type by colour and symbol. For
+example, subjects use a person icon and treatment arms use a capsule. Types
+without a built-in icon use initials. **Show entity types** uses the same
+symbols. Search marks matches with a dashed outline and keeps the other
+records in context. A solid outline marks the selected record.
+
 For example, in a clinical trial graph you could follow these steps.
 
 1. Double-click **Clinical Trial** or choose it from the dropdown. Each entity type
@@ -947,7 +953,9 @@ For example, in a clinical trial graph you could follow these steps.
 3. Click **+** on a study country to see its direct neighbours. Up to ten
    neighbours of a type appear individually. Larger sets appear as groups.
    For a group of 65 sites, the next click loads 25 sites and leaves 40
-   to open later. The count badge still shows 65.
+   to open later. The group's double ring still shows 65, and the label
+   below it shows **25 of 65 shown**. Select an individual member to see
+   its relationship label.
 4. Select a site to read up to 100 values from its declared attributes.
    Right-click it or use **More actions** to **Focus** on that site and
    start a new one-hop view. **Expand all** opens all direct neighbours
