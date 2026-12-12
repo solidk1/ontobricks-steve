@@ -156,3 +156,27 @@ Verification
 - Python 3.12.7, uv run --frozen pytest -q -m "not scenario"
   9,952 passed, 338 skipped and 8 deselected. The same local fixture
   disabled the dummy warehouse client in one readiness test.
+
+Keep the ontology label on collapsed Browse nodes
+=================================================
+
+Context
+The canvas appended “group” to entity type names even though the numbered
+ring and progress line already identify a collection.
+
+Changes
+1. src/front/static/query/js/browse-canvas.js
+   Render the supplied label unchanged before and after paging. Keep the
+   count, progress line and expansion controls.
+
+Modified files
+- src/front/static/query/js/browse-canvas.js
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+
+Verification
+- Standalone Chrome rendered “Subject” with “0 of 158 shown” and then
+  “25 of 158 shown” in a synthetic Arm A example.
+- JavaScript syntax and Browse model tests passed.
+- uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
+  338 skipped and 8 deselected. The local readiness fixture disabled the
+  dummy warehouse client in one test.

@@ -152,7 +152,7 @@ class BrowseCanvas {
             const style = typeKey.styles.get(type);
             if (style) this.addMarker(n, typeKey.symbol(type, group ? n.count : undefined));
             this.graph.addNode(n.id, {
-                x: p.x, y: p.y, label: group ? n.label + ' group' : n.label, kind: n.kind,
+                x: p.x, y: p.y, label: n.label, kind: n.kind,
                 size: {domain: 26, type: 17, summary: 19, instance: 12}[n.kind],
                 color: style?.color || this.colors.primary,
                 caption: n.caption, countText: group ? '' : n.count?.toLocaleString(),
