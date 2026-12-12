@@ -450,6 +450,7 @@ class TestAdminOnlyPaths:
 
 # Exact POST paths a Viewer may use (must match _VIEWER_READ_ONLY_POSTS).
 _VIEWER_READ_ONLY_POST_PATHS = (
+    "/dtwin/browse",
     "/dtwin/sync/filter",
     "/dtwin/assistant/chat",
     "/dtwin/assistant/chat/stream",

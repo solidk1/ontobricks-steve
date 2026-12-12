@@ -211,6 +211,7 @@ async function _initQueryPage(initialSection, focusEntityUri, bridgeDomain, init
 
     SidebarNav.init({
         onSectionChange: async function(section, targetSection) {
+            if (section === 'browse') window.GraphBrowse.init();
             if (section === 'sigmagraph') {
                 if (typeof SigmaGraph !== 'undefined') {
                     setTimeout(function () {

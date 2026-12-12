@@ -588,6 +588,13 @@
                             "requires": null
                         },
                         {
+                            "id": "browse",
+                            "label": "Browse",
+                            "icon": "bi-diagram-3",
+                            "default": false,
+                            "requires": null
+                        },
+                        {
                             "id": "graphql",
                             "label": "Query",
                             "icon": "bi-braces-asterisk",

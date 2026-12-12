@@ -156,12 +156,16 @@ var SigmaGraph = (function () {
         });
     }
 
-    function _waitForGraphLibs(maxMs) {
+    function _waitForGraphLibs(maxMs, requireLayout) {
+        function ready() {
+            return typeof Sigma !== 'undefined' && typeof graphology !== 'undefined'
+                && (!requireLayout || typeof d3 !== 'undefined');
+        }
         return new Promise(function (resolve) {
-            if (typeof Sigma !== 'undefined' && typeof graphology !== 'undefined') { resolve(true); return; }
+            if (ready()) { resolve(true); return; }
             var t0 = Date.now();
             var iv = setInterval(function () {
-                if (typeof Sigma !== 'undefined' && typeof graphology !== 'undefined') { clearInterval(iv); resolve(true); }
+                if (ready()) { clearInterval(iv); resolve(true); }
                 else if (Date.now() - t0 > maxMs) { clearInterval(iv); resolve(false); }
             }, 80);
         });
@@ -2937,6 +2941,10 @@ var SigmaGraph = (function () {
 
     return {
         init: init,
+        loadLibraries: function () {
+            _loadGraphLibs();
+            return _waitForGraphLibs(15000, true);
+        },
         // Explicit bridge used by the SPARQL playground's "Show in
         // Explorer" action. Only triple-shaped rows reach this call — the
         // caller is responsible for that check and for switching to the

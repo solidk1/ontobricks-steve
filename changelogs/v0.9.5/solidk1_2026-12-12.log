@@ -1,0 +1,69 @@
+Progressive business graph browsing alongside Explorer
+======================================================
+
+Context
+A user can start with a business domain and type before choosing a record.
+Browse loads direct relationships on demand and keeps Explorer as the default.
+
+Changes
+1. src/front/config/menu_config.json and src/front/templates/dtwin.html
+   Add Browse to the Knowledge Graph navigation and share the graph library
+   loader with Explorer. Each section maintains its own canvas and selection.
+2. src/front/static/query/js/browse-model.js and browse-canvas.js
+   Add one-hop expansion, grouped paging, missing-neighbour indicators,
+   reversible edits, pins, filters and an adaptive Sigma.js layout.
+3. src/front/static/query/js/query-browse.js and
+   src/front/templates/partials/dtwin/_query_browse.html
+   Add the scoped record picker, read-only details, keyboard navigation,
+   context actions and 50 local history entries. Limit exploration to 250 nodes.
+4. src/api/routers/internal/browse.py and src/shared/fastapi/main.py
+   Authorize Viewer reads and check domain access before opening a published
+   version without altering the editing session. Keep MCP unchanged.
+5. src/back/objects/digitaltwin/explorer/GraphBrowse.py and
+   src/back/core/graphdb/BrowseQueries.py
+   Resolve ontology labels and declared attributes. Count distinct neighbours
+   on Lakebase or Lakehouse, page 25 records at a time and reject stale reads.
+6. tests/units/dtwin/test_progressive_browse.py and tests/units/front/browse-model.cjs
+   Test scope, permission gates, SQL quoting, counts, shared branches, history,
+   pinning, type visibility and rollback. Document the workflow in README.md
+   and docs/user-guide.md.
+
+Modified files
+- README.md
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+- docs/user-guide.md
+- src/api/routers/internal/__init__.py
+- src/api/routers/internal/browse.py
+- src/back/core/graphdb/BrowseQueries.py
+- src/back/core/graphdb/__init__.py
+- src/back/objects/digitaltwin/explorer/GraphBrowse.py
+- src/back/objects/digitaltwin/explorer/__init__.py
+- src/front/config/menu_config.json
+- src/front/static/query/css/query-browse.css
+- src/front/static/query/js/browse-canvas.js
+- src/front/static/query/js/browse-model.js
+- src/front/static/query/js/query-browse.js
+- src/front/static/query/js/query-sigmagraph.js
+- src/front/static/query/js/query.js
+- src/front/templates/dtwin.html
+- src/front/templates/partials/dtwin/_query_browse.html
+- src/front/templates/partials/layout/help_modal.html
+- src/shared/fastapi/main.py
+- tests/units/auth/test_permission_middleware.py
+- tests/units/dtwin/test_progressive_browse.py
+- tests/units/front/browse-model.cjs
+- tests/units/front/test_browse_model.py
+- tests/units/front/test_sidebar_content_stretch_contract.py
+
+Verification
+- Python 3.12.7, uv run --frozen pytest -q -m "not scenario"
+  9,951 passed, 338 skipped and 8 deselected. An external test fixture replaced
+  the warehouse client in the readiness route test to prevent retries against
+  the dummy host. No test fixture or environment override ships with the app.
+- Replayed 11 synthetic queries each on local PostgreSQL 14.15 and Apache
+  Spark 3.5.0. Both matched all expected rows, including quoted searches.
+- Standalone Chrome passed domain selection, record search, automatic first
+  hop, scaled + clicks, paging, history, collapse, Focus, type filters,
+  mobile layout and switching between Explorer and Browse using synthetic data.
+- JavaScript syntax, Ruff for new Python files and the local Sphinx build passed.
+- No live Databricks workspace or customer data was used.

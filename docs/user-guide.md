@@ -927,6 +927,46 @@ Click **Data Quality** in the sidebar to run SHACL-based quality checks against 
 - Displays the generated SQL for each check
 - Quality SQL always uses the **Build** SQL Warehouse (`engine="view"`), never a Lakehouse//RT query warehouse
 
+### Browse
+
+Open **Knowledge Graph → Navigation → Browse** to explore a built graph on
+Lakebase (Postgres) or Lakehouse (Delta). **Explorer** remains the default.
+Browse reads the loaded domain and the published versions of other domains
+you can access. Changing domains here leaves your editing session unchanged.
+The overview shows declared bridges between those domains. Each record
+exploration stays within one domain.
+
+For example, in a clinical trial graph you could follow these steps.
+
+1. Double-click **Clinical Trial** or choose it from the dropdown. Each entity type
+   shows its instance count. Type **Study** in the toolbar and press Enter,
+   or double-click the Study node.
+2. Search the picker for a business ID such as **BGB-11417-202**, or a label.
+   The picker searches only that type. Select a record to start a new graph
+   with its direct incoming and outgoing relationships.
+3. Click **+** on a study country to see its direct neighbours. Up to ten
+   neighbours of a type appear individually. Larger sets appear as groups.
+   For a group of 65 sites, the next click loads 25 sites and leaves 40
+   to open later. The count badge still shows 65.
+4. Select a site to read up to 100 values from its declared attributes.
+   Right-click it or use **More actions** to **Focus** on that site and
+   start a new one-hop view. **Expand all** opens all direct neighbours
+   without following their relationships. If that would exceed 250 nodes,
+   Browse preserves the previous view. Collapse another branch or open a page.
+
+Hover over **+** for the number of distinct related records missing from
+the canvas. Records already visible through another branch do not count.
+Hidden types stay hidden during expansion. **Show entity types** restores
+them. **Collapse** preserves shared records and pins. **Collapse all**
+returns to the root alone and clears pins and filters.
+
+Drag nodes to rearrange them, turn off **Auto layout** to pause movement,
+or choose **Reflow** to run the layout again. **Back** and **Forward**
+restore up to 50 views, including pages, selection, filters, pins and zoom.
+Reloading the page clears that history. Use **Entity types** to pick another
+record, **All domains** to return to the overview, or **Inferred** to
+reopen the catalogue with a different inference setting.
+
 ### Explorer (Sidebar)
 
 Click **Explorer** in the sidebar to explore triples as an interactive sigma.js WebGL-powered graph. Triple store data is **automatically loaded** when you navigate to this section:

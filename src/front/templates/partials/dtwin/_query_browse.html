@@ -1,0 +1,81 @@
+{% macro tool(id, icon, text, compact=false) -%}
+<button type="button" id="browse-{{ id }}" class="btn btn-sm btn-outline-secondary" title="{{ text }}" aria-label="{{ text }}">
+    <i class="bi bi-{{ icon }}" aria-hidden="true"></i>{% if not compact %} {{ text }}{% endif %}
+</button>
+{%- endmacro %}
+<div class="section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h4 class="mb-1"><i class="bi bi-diagram-3 me-2"></i>Browse</h4>
+        <p class="text-muted mb-0 small" id="browse-hint">Choose a business domain to explore its entity types.</p>
+    </div>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        <div class="btn-group btn-group-sm">
+            {{ tool('zoom-in', 'zoom-in', 'Zoom in', true) }}
+            {{ tool('zoom-out', 'zoom-out', 'Zoom out', true) }}
+            {{ tool('fit', 'arrows-fullscreen', 'Fit graph', true) }}
+            {{ tool('reflow', 'shuffle', 'Reflow', true) }}
+        </div>
+        <label class="form-check form-check-inline mb-0">
+            <input type="checkbox" class="form-check-input" id="browse-auto" checked>Auto layout
+        </label>
+        <label class="form-check form-check-inline mb-0">
+            <input type="checkbox" class="form-check-input" id="browse-inferred" checked>Inferred
+        </label>
+        {{ tool('reset', 'arrow-counterclockwise', 'Reset view') }}
+    </div>
+</div>
+<div class="card browse-workspace">
+    <div class="browse-tools">
+        <div class="btn-group btn-group-sm">
+            {{ tool('back', 'arrow-left', 'Back') }}
+            {{ tool('forward', 'arrow-right', 'Forward') }}
+        </div>
+        <select id="browse-domain" class="form-select form-select-sm" aria-label="Business domain">
+            <option value="">All domains</option>
+        </select>
+        {{ tool('types', 'diagram-3', 'Entity types') }}
+        <input id="browse-search" class="form-control form-control-sm" type="search" aria-label="Find a domain or entity type" placeholder="Find a domain…">
+        {{ tool('filter', 'sliders', 'Show entity types') }}
+    </div>
+    <div class="browse-stage">
+        <div id="browse-graph" tabindex="0" role="group" aria-label="Business graph. Use arrow keys to select a node and Enter to open it."></div>
+        <div id="browse-empty" class="browse-empty" hidden></div>
+        <div id="browse-loading" class="browse-empty" role="status"><span class="spinner-border spinner-border-sm me-2"></span>Loading graph…</div>
+        <div class="browse-panel" id="browse-detail" role="region" aria-labelledby="browse-detail-name" hidden>
+            <header>
+                <strong id="browse-detail-name"></strong>
+                {{ tool('close-detail', 'x-lg', 'Close attributes', true) }}
+            </header>
+            <p class="text-muted mb-2" id="browse-related"></p>
+            <dl id="browse-fields"></dl>
+        </div>
+        <section class="browse-panel" id="browse-filters" role="dialog" aria-label="Show entity types" hidden>
+            <header><strong>Show entity types</strong>{{ tool('close-filter', 'x-lg', 'Close filters', true) }}</header>
+            <div class="d-flex gap-2 mb-2">{{ tool('show', 'eye', 'Show all') }}{{ tool('hide', 'eye-slash', 'Hide all') }}</div>
+            <div id="browse-checks"></div>
+        </section>
+        <section class="browse-panel" id="browse-picker" role="dialog" aria-labelledby="browse-picker-title" hidden>
+            <header><strong id="browse-picker-title"></strong>{{ tool('close-picker', 'x-lg', 'Close instance picker', true) }}</header>
+            <input type="search" class="form-control form-control-sm" maxlength="256" id="browse-value"
+                   placeholder="Search business ID or label…" aria-label="Search business ID or label">
+            <div id="browse-results" aria-live="polite"></div>
+            <div class="d-flex align-items-center justify-content-between">
+                {{ tool('prev', 'chevron-left', 'Previous') }}<span id="browse-page"></span>{{ tool('next', 'chevron-right', 'Next') }}
+            </div>
+        </section>
+        <div id="browse-menu" class="browse-panel" role="menu" aria-label="Node actions" hidden></div>
+    </div>
+    <div id="browse-selection" hidden>
+        <div class="me-auto"><strong id="browse-selected"></strong><small id="browse-kind" class="text-muted d-block"></small></div>
+        {{ tool('pin', 'pin-angle', 'Pin') }}
+        {{ tool('details', 'list-ul', 'Attributes') }}
+        {{ tool('collapse', 'arrows-collapse', 'Collapse') }}
+        {{ tool('more', 'three-dots', 'More actions', true) }}
+        <button type="button" class="btn btn-sm btn-primary" id="browse-open"></button>
+    </div>
+    <div class="browse-footer small text-muted">
+        <span id="browse-count-key" hidden><b>123</b> Instance count</span>
+        <span id="browse-plus-key" hidden><b>+</b> Related entities not shown</span>
+        <span class="ms-auto" id="browse-total" aria-live="polite"></span>
+    </div>
+</div>

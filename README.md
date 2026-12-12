@@ -192,6 +192,12 @@ query warehouse while builds stay on a classic or serverless warehouse. Query
 everything through an auto-generated **GraphQL** API or open **Knowledge Graph
 → Query → SPARQL** for read-only SELECT queries, sample queries, CSV export,
 generated SQL inspection, and triple-shaped results that open in Explorer.
+
+Open [**Knowledge Graph → Browse**](docs/user-guide.md#browse) to start with
+a business domain and choose an entity type before searching for a record.
+For example, choose a study to see its direct relationships, then open one
+country's sites in pages of 25. Explorer remains the default view.
+
 See the [SPARQL Playground guide](docs/user-guide.md#sparql-playground),
 [Get Started](docs/getting-started.md), and
 [Cohort Discovery](docs/advanced_features.md#cohort-discovery).

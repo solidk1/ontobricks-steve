@@ -74,6 +74,7 @@ SECTION_INVENTORY = {
         "cohorts",
         "analytics",
         "sigmagraph",
+        "browse",
         "graphql",
         "chat",
     },

@@ -12,6 +12,7 @@
 <!-- Query module styles (extracted from partials) -->
 <link rel="stylesheet" href="{{ url_for('static', filename='query/css/query-visualization.css') }}?v={{ asset_version }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='query/css/query-sigmagraph.css') }}?v={{ asset_version }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='query/css/query-browse.css') }}?v={{ asset_version }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='query/css/query-dataquality.css') }}?v={{ asset_version }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='query/css/query-shacl-facets.css') }}?v={{ asset_version }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='query/css/query-reasoning.css') }}?v={{ asset_version }}">
@@ -82,6 +83,10 @@
                 {% include "partials/dtwin/_query_sigmagraph.html" %}
             </div>
             
+            <div id="browse-section" class="sidebar-section">
+                {% include "partials/dtwin/_query_browse.html" %}
+            </div>
+
             <!-- GraphQL Playground Section -->
             <div id="graphql-section" class="sidebar-section">
                 {% include "partials/dtwin/_query_query.html" %}
@@ -169,6 +174,9 @@
 <script defer src="{{ url_for('static', filename='query/js/query-cohorts.js') }}?v={{ asset_version }}"></script>
 <script defer src="{{ url_for('static', filename='query/js/query-purge-inferences.js') }}?v={{ asset_version }}"></script>
 <script defer src="{{ url_for('static', filename='query/js/query-sigmagraph.js') }}?v={{ asset_version }}"></script>
+<script defer src="{{ url_for('static', filename='query/js/browse-model.js') }}?v={{ asset_version }}"></script>
+<script defer src="{{ url_for('static', filename='query/js/browse-canvas.js') }}?v={{ asset_version }}"></script>
+<script defer src="{{ url_for('static', filename='query/js/query-browse.js') }}?v={{ asset_version }}"></script>
 <script defer src="{{ url_for('static', filename='query/js/query-find-path.js') }}?v={{ asset_version }}"></script>
 <script defer src="{{ url_for('static', filename='query/js/query-graphql.js') }}?v={{ asset_version }}"></script>
 <script defer src="{{ url_for('static', filename='query/js/query-chat.js') }}?v={{ asset_version }}"></script>

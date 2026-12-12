@@ -164,6 +164,7 @@ _VIEWER_BLOCKED_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 _VIEWER_READ_ONLY_POSTS = frozenset(
     {
         "/dtwin/sync/filter",
+        "/dtwin/browse",
         "/dtwin/assistant/chat",
         "/dtwin/assistant/chat/stream",
         "/dtwin/graphql/execute",
