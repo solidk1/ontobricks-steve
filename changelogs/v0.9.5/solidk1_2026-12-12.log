@@ -276,3 +276,33 @@ Verification
 - uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
   338 skipped and 8 deselected. The local readiness fixture disabled the
   dummy warehouse client in one test.
+
+Restore full graph colors during Browse selection
+==================================================
+
+Context
+Selecting an entity dimmed unrelated markers and edges and hid labels.
+
+Changes
+1. src/front/static/query/js/browse-canvas.js
+   Restore the original colors and labels on unrelated nodes and edges.
+   Apply bold text per highlighted edge so other visible domain links
+   keep their regular weight.
+2. src/front/static/query/css/query-browse.css
+   Remove the grayscale filter and opacity change from graph markers.
+3. tests/units/front/browse-model.cjs
+   Compare unrelated nodes and edges before and after selection and
+   check the weight of active and inactive labels.
+
+Modified files
+- src/front/static/query/js/browse-canvas.js
+- src/front/static/query/css/query-browse.css
+- tests/units/front/browse-model.cjs
+- changelogs/v0.9.5/solidk1_2026-12-12.log
+
+Verification
+- Standalone Chrome retained marker colors through selection, expansion
+  and search. Only the selected domain's relationship was bold.
+- uv run --frozen pytest -q -m "not scenario" passed with 9,952 tests,
+  338 skipped and 8 deselected. The local readiness fixture disabled the
+  dummy warehouse client in one test.

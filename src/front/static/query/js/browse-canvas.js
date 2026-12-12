@@ -9,12 +9,10 @@ class BrowseCanvas {
         this.graph = new graphology.Graph({multi: true, type: 'directed'});
         const style = getComputedStyle(host);
         const token = key => style.getPropertyValue('--db-' + key).trim();
-        const grey = d3.interpolateRgb(token('surface-warm'), token('text-secondary'));
         this.colors = {
             ink: token('text'), muted: token('text-secondary'),
             primary: token('primary'), canvas: token('canvas-warm'), surface: token('surface-warm'),
             edge: d3.interpolateRgb(token('canvas-warm'), token('text-secondary'))(.38),
-            dimNode: grey(.2), dimEdge: grey(.12),
             accent: token('primary-selected-text') || token('primary-dark'), tint: token('primary-light')
         };
         this.renderer = new Sigma(this.graph, host, {
@@ -23,6 +21,9 @@ class BrowseCanvas {
             edgeLabelColor: {color: this.colors.muted}, labelRenderedSizeThreshold: 3,
             labelDensity: 1, labelGridCellSize: 85, zIndex: true,
             defaultDrawNodeLabel: this.drawLabel.bind(this), defaultDrawNodeHover: this.drawLabel.bind(this),
+            // Domain bridges stay visible even when a different relationship is selected.
+            defaultDrawEdgeLabel: (ctx, edge, source, target, settings) =>
+                Sigma.rendering.drawStraightEdgeLabel(ctx, edge, source, target, {...settings, edgeLabelWeight: edge.labelWeight}),
             minCameraRatio: .12, maxCameraRatio: 4, stagePadding: 85,
             nodeReducer: (id, attributes) => this.reduceNode(id, attributes),
             edgeReducer: (id, attributes) => this.reduceEdge(id, attributes)
@@ -39,16 +40,9 @@ class BrowseCanvas {
             }, {attributes: ['x', 'y']}));
     }
 
-    isDimmed(id, hit) {
-        return !!this.neighborhood && !this.neighborhood.has(id) && !hit;
-    }
-
     reduceNode(id, a) {
         const active = id === this.selected;
         const hit = !!this.query && a.search.includes(this.query);
-        if (this.isDimmed(id, hit)) {
-            return {...a, color: this.colors.dimNode, label: '', forceLabel: false, zIndex: 0};
-        }
         return {...a, muted: !!this.query && !hit && !active,
             size: a.size + (active ? 2 : 0), highlighted: active, zIndex: active ? 3 : hit ? 2 : 1,
             forceLabel: a.kind !== 'instance' || active || hit || this.graph.order < 17};
@@ -56,34 +50,20 @@ class BrowseCanvas {
 
     reduceEdge(id, a) {
         const active = this.selected && this.graph.hasExtremity(id, this.selected);
-        if (this.neighborhood && !active) {
-            return {...a, color: this.colors.dimEdge, label: '', forceLabel: false, size: 1};
-        }
         const showLabel = a.bridge || (active && !a.groupedAt.includes(this.selected));
         return {...a, size: active ? 1.8 : 1, color: active ? this.colors.primary : a.color,
-            label: showLabel ? a.label : '', forceLabel: !!showLabel};
+            label: showLabel ? a.label : '', forceLabel: !!showLabel, labelWeight: active ? 'bold' : 'normal'};
     }
 
     highlight(selected, query) {
         this.selected = selected;
         this.query = query.trim().toLowerCase();
-        // A count is a paging control. Its members link to the parent, not the count.
-        this.neighborhood = selected && this.graph.getNodeAttribute(selected, 'kind') !== 'summary'
-            ? new Set([selected, ...this.graph.neighbors(selected)]) : null;
         for (const [id, marker] of this.markers) {
             const search = this.graph.getNodeAttribute(id, 'search');
-            const hit = !!this.query && search.includes(this.query);
             marker.classList.toggle('is-selected', id === selected);
-            marker.classList.toggle('is-match', hit);
-            marker.classList.toggle('is-dimmed', this.isDimmed(id, hit));
+            marker.classList.toggle('is-match', !!this.query && search.includes(this.query));
         }
-        // Only highlighted edges have labels during selection. Sigma redraws on a setting change.
-        const weight = selected ? 'bold' : 'normal';
-        if (this.renderer.getSetting('edgeLabelWeight') !== weight) {
-            this.renderer.setSetting('edgeLabelWeight', weight);
-        } else {
-            this.renderer.refresh();
-        }
+        this.renderer.refresh();
     }
 
     drawLabel(ctx, data, settings) {
